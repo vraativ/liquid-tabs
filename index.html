@@ -3,108 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#020306">
-<title>Spatial Prism Navigation</title>
+<meta name="theme-color" content="#03050a">
+<title>Holographic Orbital Navigation</title>
 <style>
-:root{--bg:#020306;--silver:rgba(235,243,255,.9);--muted:rgba(194,207,228,.43);--spring:cubic-bezier(.16,1.25,.3,1)}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;user-select:none}
-.scene{position:relative;width:100%;height:100%;min-height:360px;display:grid;place-items:center;perspective:1200px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,rgba(41,57,83,.18),transparent 40%),#020306}
-.halo{position:absolute;width:min(78vw,570px);aspect-ratio:1;border:1px solid rgba(180,204,255,.055);border-radius:50%;transform:rotateX(72deg) rotateZ(-12deg);box-shadow:0 0 80px rgba(93,136,210,.035),inset 0 0 50px rgba(93,136,210,.025);pointer-events:none}
-.halo:before,.halo:after{content:"";position:absolute;inset:11%;border:1px solid rgba(210,226,255,.045);border-radius:50%}
-.halo:after{inset:24%;border-color:rgba(210,226,255,.035)}
-.orbit{position:absolute;width:min(90vw,680px);height:210px;border:1px solid rgba(160,190,245,.07);border-radius:50%;transform:rotateX(74deg) rotateZ(7deg);pointer-events:none}
-.orbit:after{content:"";position:absolute;left:12%;top:-2px;width:5px;height:5px;border-radius:50%;background:#dceaff;box-shadow:0 0 14px 4px rgba(161,199,255,.5)}
-.dock-wrap{position:relative;width:min(650px,calc(100vw - 34px));height:210px;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transform:rotateX(9deg)}
-.dock{position:relative;width:100%;height:132px;padding:17px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:13px;align-items:center;border-radius:35px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.018) 35%,rgba(125,151,190,.045) 70%,rgba(255,255,255,.07));border:1px solid rgba(225,237,255,.17);box-shadow:0 34px 80px rgba(0,0,0,.8),0 8px 22px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.34),inset 0 -1px 1px rgba(255,255,255,.08);backdrop-filter:blur(32px) saturate(155%);-webkit-backdrop-filter:blur(32px) saturate(155%);transform-style:preserve-3d}
-.dock:before{content:"";position:absolute;inset:1px;border-radius:34px;background:linear-gradient(112deg,rgba(255,255,255,.14),transparent 24%,transparent 70%,rgba(255,255,255,.08));pointer-events:none}
-.dock:after{content:"";position:absolute;top:1px;left:9%;width:40%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);filter:blur(.5px)}
-.underlight{position:absolute;left:13%;right:13%;bottom:16px;height:35px;background:rgba(94,139,222,.15);filter:blur(28px);border-radius:50%;pointer-events:none}
-.item{position:relative;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;z-index:2;cursor:pointer;border:0;background:transparent;color:var(--muted);font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;transition:transform 480ms var(--spring),color 300ms ease;outline:none;touch-action:manipulation}
-.tile{position:relative;width:58px;height:58px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.035) 48%,rgba(140,170,220,.08)),rgba(24,31,44,.45);border:1px solid rgba(226,238,255,.19);box-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 -7px 13px rgba(0,0,0,.28),0 7px 15px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:all 500ms var(--spring);transform:translateZ(0)}
-.tile:before{content:"";position:absolute;inset:1px;border-radius:18px;border-top:1px solid rgba(255,255,255,.34);border-left:1px solid rgba(255,255,255,.12);pointer-events:none}
-.tile:after{content:"";position:absolute;left:19%;right:19%;top:3px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent)}
-svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:all 450ms var(--spring)}
-.item.active{color:#fff;transform:translateY(-17px) translateZ(28px)}
-.item.active .tile{width:72px;height:72px;border-radius:23px;background:radial-gradient(circle at 35% 15%,rgba(255,255,255,.35),transparent 42%),linear-gradient(145deg,rgba(205,225,255,.24),rgba(255,255,255,.07) 52%,rgba(116,159,230,.16)),rgba(43,58,82,.55);border-color:rgba(235,245,255,.55);box-shadow:0 16px 32px rgba(0,0,0,.55),0 0 28px rgba(139,181,255,.18),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -10px 18px rgba(0,0,0,.22);transform:translateZ(25px)}
-.item.active .tile:before{border-radius:22px;border-top-color:rgba(255,255,255,.72)}
-.item.active svg{filter:drop-shadow(0 0 7px rgba(224,239,255,.6));transform:scale(1.08)}
-.item.active .name{text-shadow:0 0 12px rgba(200,225,255,.45)}
-.item:active{transform:translateY(-10px) scale(.94)}
-.item:focus-visible .tile{outline:2px solid rgba(255,255,255,.75);outline-offset:4px}
-.status{position:absolute;top:calc(50% - 155px);left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.34em;color:rgba(191,210,244,.32);white-space:nowrap}
-.status:before,.status:after{content:"";display:inline-block;width:24px;height:1px;vertical-align:middle;background:linear-gradient(90deg,transparent,rgba(195,216,255,.3));margin:0 12px}
-.status:after{transform:scaleX(-1)}
-.active-caption{position:absolute;top:calc(50% + 112px);left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.28em;color:rgba(212,227,255,.36);text-transform:uppercase;transition:opacity .3s}
-.spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#dceaff;box-shadow:0 0 12px 3px rgba(166,201,255,.45);opacity:.5;animation:blink 3.8s ease-in-out infinite}
-.s1{top:28%;left:22%}.s2{top:67%;right:17%;animation-delay:1.3s}.s3{top:22%;right:28%;animation-delay:2.1s}
-@keyframes blink{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.8;transform:scale(1.35)}}
-@media(max-width:480px){.dock-wrap{width:calc(100vw - 26px);height:185px}.dock{height:120px;padding:14px 9px;gap:4px;border-radius:29px}.dock:before{border-radius:28px}.item{height:91px;gap:8px;font-size:9px;letter-spacing:.07em}.tile{width:51px;height:51px;border-radius:17px}.tile:before{border-radius:16px}.item.active .tile{width:65px;height:65px;border-radius:21px}.item.active .tile:before{border-radius:20px}.item.active{transform:translateY(-14px) translateZ(20px)}.status{top:calc(50% - 137px)}.active-caption{top:calc(50% + 103px)}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#03050a;color:#edf5ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+.stage{height:100%;width:100%;display:grid;place-items:center;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 50%,rgba(22,43,78,.22),transparent 36%),radial-gradient(ellipse at 50% 100%,rgba(22,36,62,.12),transparent 55%),#03050a;overflow:hidden}
+.ambient{position:absolute;width:min(90vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(52,104,180,.12),rgba(20,47,91,.045) 45%,transparent 70%);filter:blur(24px)}
+.grid{position:absolute;inset:0;opacity:.15;background-image:linear-gradient(rgba(126,167,224,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(126,167,224,.08) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse at center,#000,transparent 72%);pointer-events:none}
+.console{width:min(440px,94vw);aspect-ratio:1;position:relative;display:grid;place-items:center;perspective:1000px}
+.ring{position:absolute;border-radius:50%;pointer-events:none}
+.ring.outer{width:94%;height:94%;border:1px solid rgba(132,178,238,.18);box-shadow:0 0 25px rgba(58,127,226,.08),inset 0 0 30px rgba(58,127,226,.035);transform:rotateX(68deg) rotateZ(-16deg)}
+.ring.outer:before{content:"";position:absolute;inset:8%;border:1px dashed rgba(162,199,247,.19);border-radius:50%;animation:spin 38s linear infinite}
+.ring.mid{width:72%;height:72%;border:1px solid rgba(174,207,255,.23);transform:rotateX(68deg) rotateZ(18deg);box-shadow:0 0 22px rgba(80,151,255,.07)}
+.ring.mid:before{content:"";position:absolute;inset:13%;border:1px solid rgba(158,196,252,.1);border-radius:50%}
+.ring.inner{width:48%;height:48%;border:1px solid rgba(203,225,255,.16);transform:rotateX(68deg) rotateZ(-25deg)}
+.orbit-dot{position:absolute;top:3%;left:50%;width:7px;height:7px;border-radius:50%;background:#d7edff;box-shadow:0 0 8px 3px rgba(102,178,255,.75),0 0 22px 6px rgba(62,133,245,.35);transform:translateX(-50%)}
+.center-core{position:absolute;width:33%;height:33%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.16),transparent 40%),linear-gradient(145deg,rgba(87,131,192,.16),rgba(13,24,43,.42));border:1px solid rgba(193,220,255,.23);box-shadow:0 0 55px rgba(54,126,227,.15),inset 0 1px 1px rgba(255,255,255,.22),inset 0 -15px 24px rgba(0,0,0,.32);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.core-inner{width:70%;height:70%;border-radius:50%;border:1px solid rgba(202,226,255,.13);display:grid;place-items:center;box-shadow:inset 0 0 22px rgba(103,162,239,.09),0 0 18px rgba(101,163,255,.06)}
+.core-inner span{font-size:8px;letter-spacing:.28em;color:rgba(218,234,255,.5);text-align:center}
+.node{position:absolute;width:100px;height:108px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:0;background:transparent;color:rgba(192,211,239,.57);cursor:pointer;z-index:3;transition:transform .55s cubic-bezier(.16,1.2,.3,1),color .3s;touch-action:manipulation}
+.node:nth-of-type(1){top:0;left:50%;transform:translateX(-50%)}
+.node:nth-of-type(2){right:-1%;top:50%;transform:translateY(-50%)}
+.node:nth-of-type(3){bottom:0;left:50%;transform:translateX(-50%)}
+.node:nth-of-type(4){left:-1%;top:50%;transform:translateY(-50%)}
+.node:nth-of-type(1).active{transform:translateX(-50%) translateY(-7px) scale(1.08)}
+.node:nth-of-type(2).active{transform:translateY(-50%) translateX(7px) scale(1.08)}
+.node:nth-of-type(3).active{transform:translateX(-50%) translateY(7px) scale(1.08)}
+.node:nth-of-type(4).active{transform:translateY(-50%) translateX(-7px) scale(1.08)}
+.node:focus-visible .glass{outline:2px solid #fff;outline-offset:4px}
+.glass{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.025) 45%,rgba(96,148,220,.09)),rgba(12,22,38,.67);border:1px solid rgba(203,225,255,.2);box-shadow:0 13px 28px rgba(0,0,0,.42),inset 0 1px 1px rgba(255,255,255,.24),inset 0 -9px 15px rgba(0,0,0,.26);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:all .5s cubic-bezier(.16,1.2,.3,1)}
+.glass:before{content:"";position:absolute;inset:1px;border-radius:21px;border-top:1px solid rgba(255,255,255,.35);border-left:1px solid rgba(255,255,255,.12)}
+.glass:after{content:"";position:absolute;left:20%;right:20%;top:3px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent)}
+.node svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000);position:relative;z-index:1;transition:all .4s}
+.label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 6px #000}
+.node.active{color:#fff}
+.node.active .glass{width:76px;height:76px;border-radius:25px;border-color:rgba(213,235,255,.65);background:radial-gradient(circle at 35% 18%,rgba(255,255,255,.32),transparent 44%),linear-gradient(145deg,rgba(104,168,255,.28),rgba(255,255,255,.07) 55%,rgba(51,107,190,.2)),rgba(21,44,76,.76);box-shadow:0 0 0 5px rgba(116,174,255,.045),0 0 30px rgba(72,147,255,.28),0 18px 34px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,255,255,.7),inset 0 -10px 18px rgba(0,0,0,.24)}
+.node.active .glass:before{border-radius:24px;border-top-color:rgba(255,255,255,.78)}
+.node.active svg{filter:drop-shadow(0 0 8px rgba(174,217,255,.85));transform:scale(1.08)}
+.node.active .label{color:#e9f4ff;text-shadow:0 0 12px rgba(100,173,255,.65)}
+.node:active .glass{transform:scale(.9)}
+.readout{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.readout .small{font-size:8px;letter-spacing:.4em;color:rgba(155,189,234,.42)}
+.readout .current{margin-top:9px;font-size:12px;letter-spacing:.34em;color:rgba(222,237,255,.78);text-shadow:0 0 18px rgba(95,161,255,.35)}
+.topline{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.38em;color:rgba(161,192,233,.35);white-space:nowrap}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:390px){.console{width:96vw}.node{width:88px}.glass{width:59px;height:59px;border-radius:19px}.node.active .glass{width:69px;height:69px}.label{font-size:9px}.node:nth-of-type(2){right:-2%}.node:nth-of-type(4){left:-2%}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="scene">
-  <div class="halo"></div><div class="orbit"></div>
-  <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
-  <div class="status">SPATIAL INTERFACE · 01</div>
-  <section class="dock-wrap" aria-label="Spatial navigation">
-    <div class="underlight"></div>
-    <nav class="dock" id="dock">
-      <button class="item active" data-name="Feed" aria-current="page">
-        <span class="tile"><svg viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9.5v10a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M9 21v-6h6v6"/></svg></span><span class="name">Feed</span>
-      </button>
-      <button class="item" data-name="Explore">
-        <span class="tile"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 4.5 4.5"/><path d="m13.7 8-1.8 4-4 1.8 1.8-4z"/></svg></span><span class="name">Explore</span>
-      </button>
-      <button class="item" data-name="Reels">
-        <span class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3.5 9h17M8 4l3 5m3-5 3 5"/><path d="m10 12 5 3-5 3z" fill="currentColor" stroke="none"/></svg></span><span class="name">Reels</span>
-      </button>
-      <button class="item" data-name="You">
-        <span class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.7 3.3-5.5 7.5-5.5s6.8 1.8 7.5 5.5"/></svg></span><span class="name">You</span>
-      </button>
-    </nav>
-  </section>
-  <div class="active-caption" id="caption">FEED SELECTED</div>
+<main class="stage">
+<div class="grid"></div><div class="ambient"></div>
+<div class="topline">NEXUS SYSTEMS  /  SPATIAL CONTROL</div>
+<section class="console" aria-label="Orbital navigation">
+  <div class="ring outer"><i class="orbit-dot"></i></div>
+  <div class="ring mid"></div><div class="ring inner"></div>
+  <div class="center-core"><div class="core-inner"><span>ORBIT<br>01</span></div></div>
+  <button class="node active" data-label="Feed" aria-current="page">
+    <span class="glass"><svg viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9.5v10A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M9 21v-6h6v6"/></svg></span><span class="label">Feed</span>
+  </button>
+  <button class="node" data-label="Explore">
+    <span class="glass"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 4.5 4.5"/><path d="m13.7 8-1.8 4-4 1.8 1.8-4z"/></svg></span><span class="label">Explore</span>
+  </button>
+  <button class="node" data-label="Reels">
+    <span class="glass"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3.5 9h17M8 4l3 5m3-5 3 5"/><path d="m10 12 5 3-5 3z" fill="currentColor" stroke="none"/></svg></span><span class="label">Reels</span>
+  </button>
+  <button class="node" data-label="You">
+    <span class="glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.7 3.3-5.5 7.5-5.5s6.8 1.8 7.5 5.5"/></svg></span><span class="label">You</span>
+  </button>
+</section>
+<div class="readout"><div class="small">ACTIVE MODULE</div><div class="current" id="readout">FEED</div></div>
 </main>
 <script>
 (() => {
-  const items = [...document.querySelectorAll('.item')];
-  const caption = document.getElementById('caption');
-  let current = 0;
-  function select(index) {
-    current = (index + items.length) % items.length;
-    items.forEach((el, i) => {
-      const on = i === current;
-      el.classList.toggle('active', on);
-      if (on) el.setAttribute('aria-current', 'page');
-      else el.removeAttribute('aria-current');
-    });
-    caption.textContent = items[current].dataset.name.toUpperCase() + ' SELECTED';
-  }
-  items.forEach((item, index) => {
-    item.addEventListener('click', () => select(index));
-    item.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const next = (current + (e.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
-        items[next].focus();
-        select(next);
-      }
-    });
-  });
-  // A restrained pointer parallax effect for desktop; touch remains stable.
-  const wrap = document.querySelector('.dock-wrap');
-  if (matchMedia('(pointer:fine)').matches) {
-    wrap.addEventListener('pointermove', e => {
-      const r = wrap.getBoundingClientRect();
-      const x = (e.clientX-r.left)/r.width-.5;
-      const y = (e.clientY-r.top)/r.height-.5;
-      wrap.style.transform = `rotateX(${9-y*4}deg) rotateY(${x*5}deg)`;
-    });
-    wrap.addEventListener('pointerleave', () => wrap.style.transform = 'rotateX(9deg) rotateY(0deg)');
-  }
+ const nodes=[...document.querySelectorAll('.node')], output=document.getElementById('readout');
+ let selected=0;
+ function activate(i){
+   selected=(i+nodes.length)%nodes.length;
+   nodes.forEach((n,j)=>{const active=j===selected;n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});
+   output.textContent=nodes[selected].dataset.label.toUpperCase();
+ }
+ nodes.forEach((node,i)=>{
+   node.addEventListener('click',()=>activate(i));
+   node.addEventListener('keydown',e=>{
+     if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){
+       e.preventDefault();
+       const step=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1;
+       const next=(selected+step+nodes.length)%nodes.length;
+       nodes[next].focus();activate(next);
+     }
+   });
+ });
+ // Soft pointer-responsive tilt on mouse devices; no movement on touch screens.
+ const consoleEl=document.querySelector('.console');
+ if(matchMedia('(pointer:fine)').matches){
+   consoleEl.addEventListener('pointermove',e=>{
+     const r=consoleEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+     consoleEl.style.transform=`rotateX(${-y*5}deg) rotateY(${x*5}deg)`;
+   });
+   consoleEl.addEventListener('pointerleave',()=>consoleEl.style.transform='rotateX(0) rotateY(0)');
+ }
 })();
 </script>
 </body>

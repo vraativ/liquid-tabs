@@ -1,81 +1,148 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07080c"><title>Liquid Tabs — Mercury UI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>Liquid Tabs — Fluid Physics</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07080c;color:#f7f7fb;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-body{min-height:100svh;overflow:hidden}
-:root{--tab:0;--move:0}
-main{height:100svh;min-height:620px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#171a24 0%,#0c0e14 36%,#07080c 74%)}
-.ambient{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 53%,#8a91ff0a,transparent 43%),linear-gradient(180deg,#ffffff03,transparent 25%,transparent 80%,#ffffff03)}
-.top{position:absolute;top:10.5%;left:0;right:0;text-align:center}
-.progress{display:flex;justify-content:center;gap:9px;margin-bottom:28px}
-.progress i{height:4px;width:48px;border-radius:10px;background:#272a32;transition:all .35s}
-.progress i.active{width:64px;background:#e9eaff;box-shadow:0 0 12px #d9dcff77}
-h1{font-size:clamp(34px,8vw,52px);letter-spacing:-2px;line-height:1;margin:0;font-weight:760;text-shadow:0 3px 28px #ffffff17}
-.sub{margin-top:13px;font-size:11px;letter-spacing:3.4px;color:#646978;text-transform:uppercase}
-.plus{position:absolute;right:8%;top:5.5%;border:0;background:none;color:#f5f6fb;font-size:48px;font-weight:200;line-height:1;cursor:pointer;transition:transform .35s}
-.plus:active{transform:rotate(90deg) scale(.85)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#07080b;color:#f7f7fb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overflow:hidden}
+#app{position:relative;width:100%;height:100svh;min-height:560px;overflow:hidden;background:
+radial-gradient(ellipse at 50% 48%,#141721 0%,#0b0d13 39%,#07080b 76%)}
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+radial-gradient(ellipse at 50% 53%,#aebcff0b,transparent 42%),
+linear-gradient(180deg,#ffffff03,transparent 25%,transparent 75%,#ffffff02)}
+.top{position:absolute;top:11%;left:0;right:0;text-align:center;pointer-events:none}
+.progress{display:flex;justify-content:center;gap:9px;margin-bottom:29px}
+.progress span{height:4px;width:48px;border-radius:9px;background:#262932;transition:background .3s,width .3s}
+.progress span.on{width:64px;background:#eceeff;box-shadow:0 0 12px #d9dcff70}
+h1{margin:0;font-size:clamp(35px,8vw,52px);font-weight:760;letter-spacing:-2px;text-shadow:0 4px 30px #fff2}
+.plus{position:absolute;right:8%;top:5.5%;z-index:5;border:0;background:none;color:#f5f6fb;font-size:48px;font-weight:200;cursor:pointer}
 .center{position:absolute;top:34%;left:0;right:0;text-align:center;pointer-events:none}
-.active-title{font-size:clamp(25px,5vw,34px);font-weight:680;color:#c4c2ff;text-shadow:0 0 24px #9c9aff33;transition:transform .35s,opacity .2s}
-.active-title.out{opacity:0;transform:translateY(12px) scale(.96)}
-.caption{font-size:10px;letter-spacing:2.8px;color:#555b69;margin-top:12px;text-transform:uppercase}
-.nav-position{position:absolute;top:50%;left:50%;width:min(92vw,660px);transform:translate(-50%,-50%)}
-.track{height:clamp(90px,19vw,142px);position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:8px;border-radius:100px;
-background:linear-gradient(180deg,#252a35 0%,#171b25 35%,#0d1119 100%);border:1px solid #555d6b;
-box-shadow:0 18px 38px #000b,inset 0 2px 4px #ffffff29,inset 0 -5px 10px #000e,0 0 0 4px #ffffff06}
-.track:before{content:"";position:absolute;inset:4px;border-radius:inherit;border:1px solid #ffffff12;box-shadow:inset 0 1px 0 #ffffff12;pointer-events:none}
-.track:after{content:"";position:absolute;left:8%;right:8%;top:5px;height:1px;background:linear-gradient(90deg,transparent,#cdd4ff88,transparent);filter:blur(.4px)}
-.blob{position:absolute;z-index:0;left:8px;top:8px;bottom:8px;width:calc((100% - 16px)/4);border-radius:100px;
-background:linear-gradient(145deg,#41495c,#262d3d 45%,#151b29);border:1px solid #9da9c4;
-box-shadow:inset 0 2px 4px #ffffff5a,inset 0 -5px 9px #050811a8,0 0 18px #aabaff26,0 8px 18px #0009;
-transition:transform .68s cubic-bezier(.16,1.18,.25,1),width .68s cubic-bezier(.16,1.18,.25,1),border-radius .45s}
-.blob:before{content:"";position:absolute;top:5px;left:20%;right:20%;height:3px;border-radius:50%;background:linear-gradient(90deg,transparent,#e5eaffc9,transparent);filter:blur(.4px)}
-.blob:after{content:"";position:absolute;inset:4px;border-radius:inherit;background:linear-gradient(180deg,#ffffff16,transparent 45%,#00000010);pointer-events:none}
-.track.stretch .blob{border-radius:48% 52% 44% 56% / 52% 45% 55% 48%}
-.tab{z-index:1;position:relative;height:100%;border:0;background:none;color:#9299a8;font-size:clamp(17px,4.4vw,29px);font-weight:650;letter-spacing:-.8px;cursor:pointer;transition:color .22s,transform .25s;text-shadow:0 1px 2px #000a;-webkit-tap-highlight-color:transparent}
-.tab.active{color:#fff;text-shadow:0 0 15px #dfe3ff66}
-.tab:active{transform:scale(.91)}
-.tab:focus-visible{outline:2px solid #dfe3ff;outline-offset:-8px;border-radius:50px}
-.bottom{position:absolute;bottom:8%;left:0;right:0;text-align:center;color:#555b67;font-size:11px;letter-spacing:3px;text-transform:uppercase}
-.bottom b{color:#9298ad;font-weight:600}
-.toast{position:absolute;bottom:14%;left:50%;transform:translate(-50%,10px);opacity:0;padding:10px 16px;border:1px solid #ffffff20;border-radius:30px;background:#252a35cc;backdrop-filter:blur(14px);color:#e9eaff;font-size:12px;white-space:nowrap;transition:.3s;pointer-events:none}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-height:700px){.top{top:7%}.center{top:28%}.bottom{bottom:4%}.nav-position{top:52%}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
-</style></head>
-<body><main><div class="ambient"></div>
-<button class="plus" id="plus" aria-label="Reset to Feed">＋</button>
-<header class="top"><div class="progress" id="progress"><i class="active"></i><i></i><i></i><i></i></div><h1>Liquid Tabs</h1><div class="sub">A little motion. A lot of feel.</div></header>
-<section class="center"><div class="active-title" id="activeTitle">Feed</div><div class="caption" id="caption">Your daily space</div></section>
-<div class="nav-position"><nav class="track" id="track" aria-label="Main navigation"><div class="blob" id="blob"></div>
-<button class="tab active" data-i="0" aria-current="page">Feed</button><button class="tab" data-i="1">Explore</button><button class="tab" data-i="2">Reels</button><button class="tab" data-i="3">You</button>
-</nav></div>
-<div class="toast" id="toast">Feed selected</div>
-<footer class="bottom">Tap a tab <b>·</b> watch the liquid move</footer>
-</main>
+#current{font-size:clamp(26px,5.4vw,35px);font-weight:680;color:#c2c0ff;text-shadow:0 0 25px #9998ff35;transition:opacity .16s,transform .24s}
+#current.fade{opacity:0;transform:translateY(10px) scale(.97)}
+#subtitle{margin-top:10px;font-size:10px;letter-spacing:2.6px;color:#5b606d;text-transform:uppercase}
+.nav-area{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,680px)}
+.nav-shell{position:relative;width:100%;height:clamp(94px,20vw,144px);border-radius:100px;overflow:visible;
+background:linear-gradient(180deg,#242934 0%,#151a24 48%,#0d1119 100%);
+border:1px solid #5d6574;box-shadow:0 20px 44px #000b,inset 0 2px 5px #ffffff2d,inset 0 -7px 12px #000e,0 0 0 4px #ffffff06}
+.nav-shell:before{content:"";position:absolute;inset:4px;border-radius:inherit;border:1px solid #ffffff13;pointer-events:none;z-index:3}
+#liquidCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.tabs{position:absolute;inset:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;padding:7px}
+.tab{border:0;background:transparent;color:#969dab;font-size:clamp(17px,4.5vw,29px);font-weight:660;letter-spacing:-.8px;cursor:pointer;transition:color .22s,text-shadow .22s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tab.active{color:#fff;text-shadow:0 0 14px #e3e7ff65}
+.tab:active{color:white}
+.tab:focus-visible{outline:2px solid #dce2ff;outline-offset:-9px;border-radius:50px}
+.footer{position:absolute;bottom:8%;left:0;right:0;text-align:center;color:#535966;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.footer b{color:#9298ad}
+@media(max-height:680px){.top{top:7%}.center{top:28%}.footer{bottom:4%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <button class="plus" id="reset" aria-label="Reset to Feed">＋</button>
+  <header class="top"><div class="progress" id="progress"><span class="on"></span><span></span><span></span><span></span></div><h1>Liquid Tabs</h1></header>
+  <section class="center" aria-live="polite"><div id="current">Feed</div><div id="subtitle">Your daily space</div></section>
+  <div class="nav-area">
+    <nav class="nav-shell" id="shell" aria-label="Liquid navigation">
+      <canvas id="liquidCanvas"></canvas>
+      <div class="tabs">
+        <button class="tab active" data-tab="0" aria-current="page">Feed</button>
+        <button class="tab" data-tab="1">Explore</button>
+        <button class="tab" data-tab="2">Reels</button>
+        <button class="tab" data-tab="3">You</button>
+      </div>
+    </nav>
+  </div>
+  <footer class="footer">Tap a tab <b>·</b> watch the liquid move</footer>
+</div>
 <script>
-const names=["Feed","Explore","Reels","You"],captions=["Your daily space","Discover something new","Stories in motion","Your personal corner"];
-const track=document.getElementById("track"),blob=document.getElementById("blob"),tabs=[...document.querySelectorAll(".tab")],progress=[...document.querySelectorAll(".progress i")],title=document.getElementById("activeTitle"),caption=document.getElementById("caption"),toast=document.getElementById("toast");
-let current=0,timer;
-function positionBlob(index,stretch=true){
- const pad=8,slot=(track.clientWidth-16)/4;
- blob.style.transform=`translateX(${index*slot}px)`;
- blob.style.width=`${slot}px`;
- if(stretch){track.classList.add("stretch");clearTimeout(timer);timer=setTimeout(()=>track.classList.remove("stretch"),470)}
+(()=>{
+const shell=document.getElementById('shell'),canvas=document.getElementById('liquidCanvas'),ctx=canvas.getContext('2d');
+const tabs=[...document.querySelectorAll('.tab')],progress=[...document.querySelectorAll('#progress span')];
+const title=document.getElementById('current'),subtitle=document.getElementById('subtitle');
+const labels=['Feed','Explore','Reels','You'],subs=['Your daily space','Discover something new','Stories in motion','Your personal corner'];
+let W=0,H=0,dpr=1,active=0,centerX=0,targetX=0,velocity=0,bulge=0,bulgeTarget=0,last=0,raf=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){
+ const r=shell.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ centerX=targetX=slotCenter(active);
+ draw();
+}
+function slotCenter(i){const pad=7,inner=W-pad*2;return pad+inner*(i+.5)/4}
+function roundedRect(x,y,w,h,r){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const baseH=H-16,baseY=8,baseW=(W-14)/4;
+ const x=centerX-baseW/2;
+ const speed=Math.abs(velocity);
+ const stretch=clamp(speed*.018,0,18)+bulge;
+ const bw=baseW+stretch*1.25,bh=baseH+Math.min(8,stretch*.32);
+ const bx=centerX-bw/2,by=(H-bh)/2;
+ // A softly stretched liquid lobe, with asymmetric sides while in motion.
+ ctx.save();
+ ctx.shadowColor='rgba(174,190,255,.26)';ctx.shadowBlur=18;
+ const grad=ctx.createLinearGradient(bx,by,bx+bw,by+bh);
+ grad.addColorStop(0,'rgba(89,101,128,.97)');
+ grad.addColorStop(.32,'rgba(49,59,80,.99)');
+ grad.addColorStop(.72,'rgba(34,43,61,.99)');
+ grad.addColorStop(1,'rgba(22,29,44,.99)');
+ ctx.fillStyle=grad;
+ const radius=Math.min(bh/2,bw/2);
+ roundedRect(bx,by,bw,bh,radius);
+ ctx.fill();ctx.restore();
+ // Inner glass shading.
+ ctx.save();roundedRect(bx+2,by+2,bw-4,bh-4,radius-2);ctx.clip();
+ const shine=ctx.createLinearGradient(0,by,0,by+bh);
+ shine.addColorStop(0,'rgba(255,255,255,.23)');shine.addColorStop(.16,'rgba(255,255,255,.045)');
+ shine.addColorStop(.52,'rgba(255,255,255,0)');shine.addColorStop(1,'rgba(0,0,0,.18)');
+ ctx.fillStyle=shine;ctx.fillRect(bx,by,bw,bh);
+ // Narrow bright specular strip at the top.
+ const line=ctx.createLinearGradient(bx,0,bx+bw,0);
+ line.addColorStop(0,'rgba(255,255,255,0)');line.addColorStop(.24,'rgba(225,233,255,.0)');
+ line.addColorStop(.5,'rgba(235,240,255,.65)');line.addColorStop(.76,'rgba(225,233,255,0)');
+ line.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=line;ctx.fillRect(bx+bw*.12,by+5,bw*.76,2.4);
+ ctx.restore();
+ // Beveled liquid outline, brighter on the leading edge.
+ ctx.save();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(205,216,245,.82)';
+ roundedRect(bx+.7,by+.7,bw-1.4,bh-1.4,radius);ctx.stroke();
+ ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.17)';
+ roundedRect(bx+3,by+3,bw-6,bh-6,radius-2);ctx.stroke();
+ ctx.restore();
+ // Small optical highlight following the moving liquid.
+ const hx=centerX-bw*.24,hy=by+7;
+ const hg=ctx.createLinearGradient(hx,hy,hx+bw*.48,hy);
+ hg.addColorStop(0,'rgba(255,255,255,0)');hg.addColorStop(.5,'rgba(226,234,255,.58)');hg.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=hg;roundedRect(hx,hy,bw*.48,2.2,3);ctx.fill();
+}
+function frame(t){
+ const dt=Math.min((t-last)/1000||.016,.032);last=t;
+ // Damped spring; speed creates the mercury-like stretch and outer bulge.
+ const acceleration=(targetX-centerX)*185-velocity*19;
+ velocity+=acceleration*dt;centerX+=velocity*dt;
+ bulgeTarget=clamp(Math.abs(velocity)*.045,0,12);
+ bulge+=(bulgeTarget-bulge)*Math.min(1,dt*13);
+ draw();raf=requestAnimationFrame(frame);
 }
 function choose(i){
- if(i===current){positionBlob(i,true);return}
- current=i;positionBlob(i,true);
- tabs.forEach((b,n)=>{b.classList.toggle("active",n===i);if(n===i)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- progress.forEach((p,n)=>p.classList.toggle("active",n===i));
- title.classList.add("out");
- setTimeout(()=>{title.textContent=names[i];caption.textContent=captions[i];title.classList.remove("out")},140);
- toast.textContent=names[i]+" selected";toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),950);
+ if(i===active){targetX=slotCenter(i);return}
+ active=i;targetX=slotCenter(i);
+ tabs.forEach((b,n)=>{b.classList.toggle('active',n===i);if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ progress.forEach((p,n)=>p.classList.toggle('on',n===i));
+ title.classList.add('fade');
+ setTimeout(()=>{title.textContent=labels[i];subtitle.textContent=subs[i];title.classList.remove('fade')},130);
 }
-tabs.forEach(b=>b.addEventListener("click",()=>choose(+b.dataset.i)));
-document.getElementById("plus").addEventListener("click",()=>choose(0));
-window.addEventListener("resize",()=>positionBlob(current,false));
-positionBlob(0,false);
-</script></body></html>
+tabs.forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.tab))));
+document.getElementById('reset').addEventListener('click',()=>choose(0));
+window.addEventListener('resize',()=>{resize();targetX=slotCenter(active);centerX=targetX;});
+resize();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

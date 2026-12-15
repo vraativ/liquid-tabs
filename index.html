@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Tabs</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0c0f; color: #f2f3f7; font-family: system-ui, sans-serif;
+         min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; gap: 28px; padding: 16px; }
+  h1 { font-size: 34px; }
+  #name { color: #9aa0e6; font-weight: 700; }
+  .stage { position: relative; width: 360px; height: 110px; touch-action: none; }
+  canvas { position: absolute; inset: 0; width: 360px; height: 110px; }
+  .tab { position: absolute; top: 31px; width: 82px; height: 48px; background: none; border: 0;
+         color: #8d92a3; font: 700 16px system-ui, sans-serif; cursor: pointer; border-radius: 24px; }
+  .tab.on { color: #fff; }
+  .tab:focus-visible { outline: 2px solid #9aa0e6; }
+  .editor { width: 100%; max-width: 420px; background: #15171d; border: 1px solid #262933;
+            border-radius: 12px; overflow: hidden; }
+  .bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px;
+         border-bottom: 1px solid #262933; font: 13px monospace; color: #aab; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; }
+  pre { padding: 12px; font: 11px/1.8 monospace; color: #d5d8e4; height: 230px; overflow: auto; }
+  .c { color: #687086; font-style: italic; } .k { color: #c792ea; } .n { color: #f7b955; }
+  .cur { display: inline-block; width: 6px; height: 13px; background: #9aa0e6; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Liquid Tabs</h1>
+<div id="name">Feed</div>
+
+<div class="stage" id="stage">
+  <canvas id="cv" width="720" height="220"></canvas>
+</div>
+
+<div class="editor">
+  <div class="bar">
+    <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+    <span>tabs.js</span>
+  </div>
+  <pre id="code"></pre>
+</div>
+
+<script>
+const stage = document.getElementById('stage');
+const ctx = document.getElementById('cv').getContext('2d');
+const img = ctx.createImageData(720, 220);
+const NAMES = ['Feed', 'Explore', 'Reels', 'You'];
+const XS = [57, 139, 221, 303];          // har tab ka center
+const CY = 55;
+
+const tabs = NAMES.map((n, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab';
+  b.textContent = n;
+  b.style.left = (XS[i] - 41) + 'px';
+  b.onclick = () => { touched = true; select(i); };
+  stage.appendChild(b);
+  return b;
+});
+
+let pos = XS[0], vel = 0, target = XS[0], active = 0;
+let dragging = false, touched = false;
+
+function select(i) {
+  active = i;
+  target = XS[i];
+  document.getElementById('name').textContent = NAMES[i];
+  tabs.forEach((t, j) => t.classList.toggle('on', i === j));
+}
+select(0);
+setInterval(() => { if (!touched) select((active + 1) % 4); }, 1500);
+
+// Drag karne par drop ungli ke saath chalega
+let startX = 0;
+const localX = e => (e.clientX - stage.getBoundingClientRect().left);
+stage.addEventListener('pointerdown', e => { startX = localX(e); });
+addEventListener('pointermove', e => {
+  if (e.buttons === 0) return;
+  const x = localX(e);
+  if (!dragging && startX && Math.abs(x - startX) > 8) dragging = touched = true;
+  if (dragging) target = Math.max(XS[0], Math.min(XS[3], x));
+});
+const release = () => {
+  if (dragging) {
+    let best = 0;
+    XS.forEach((v, i) => { if (Math.abs(v - target) < Math.abs(XS[best] - target)) best = i; });
+    select(best);
+  }
+  dragging = false;
+  startX = 0;
+};
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+// SDF = kisi point ki shape ke kinare se doori
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const capsule = (x, y, cx, halfW, r) =>
+  Math.hypot(x - cx - clamp(x - cx, -halfW + r, halfW - r), y - CY) - r;
+const smin = (a, b, k) => {
+  const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1);
+  return b + (a - b) * h - k * h * (1 - h);
+};
+
+function draw(stretch, bulge) {
+  const d = img.data;
+  for (let j = 0; j < 220; j++) {
+    const y = j / 2;
+    for (let i = 0; i < 720; i++) {
+      const x = i / 2;
+      const track = capsule(x, y, 180, 170, 33);
+      const lens = capsule(x, y, pos, 34 + bulge + stretch, 32 + bulge);
+      const s = smin(track, lens, 26);
+      const p = (j * 720 + i) * 4;
+      if (s > 1) { d[p + 3] = 0; continue; }
+
+      const v = (y - 20) / 70;                       // upar se neeche
+      let col = 38 - v * 16;                         // smoked glass
+      const rim = Math.exp(-((s + 1.5) ** 2) / 3);   // chamakta kinara
+      col += rim * (y < CY ? 85 : 55);
+
+      const pill = capsule(x, y, pos, 40 + stretch, 25 - stretch * 0.12);
+      if (pill < 0) col += 12;
+      col += Math.exp(-(pill * pill) / 1.5) * (y < CY ? 95 : 55);
+
+      d[p] = col; d[p + 1] = col + 3; d[p + 2] = col + 14;
+      d[p + 3] = 255 * clamp(1 - s, 0, 1);           // smooth edge
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.033);
+  last = now;
+  vel += ((target - pos) * 220 - vel * 20) * dt;     // spring physics
+  pos += vel * dt;
+  const speed = Math.abs(vel);
+  draw(clamp(speed * 0.045, 0, 26), 2.6 + clamp(speed * 0.011, 0, 6.2));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Code apne aap type hota hai
+const SRC = `// Velocity-stretched liquid drop
+vel += ((target - pos) * 220 - vel * 20) * dt;
+pos += vel * dt;
+const speed = Math.abs(vel);
+const stretch = clamp(speed * 0.045, 0, 26);
+const bulge = 2.6 + clamp(speed * 0.011, 0, 6.2);
+
+const track = capsule(x, y, 180, 170, 33);
+const lens = capsule(x, y, pos,
+  34 + bulge + stretch, 32 + bulge);
+const shape = smin(track, lens, 26);`;
+
+const paint = t => t.replace(/(\/\/.*)|\b(const)\b|\b(\d+(?:\.\d+)?)\b/g,
+  (m, c, k, n) => `<span class="${c ? 'c' : k ? 'k' : 'n'}">${m}</span>`);
+const pre = document.getElementById('code');
+let count = 0;
+(function type() {
+  count++;
+  pre.innerHTML = paint(SRC.slice(0, count)) + '<span class="cur"></span>';
+  pre.scrollTop = pre.scrollHeight;
+  if (count < SRC.length) setTimeout(type, 35);
+  else setTimeout(() => { count = 0; type(); }, 3000);
+})();
+</script>
+</body>
+</html>

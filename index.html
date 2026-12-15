@@ -3,158 +3,242 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BG CUTTER — Background Remover</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BG Cutter - Liquid Glass</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  min-height:100vh;font-family:Arial,sans-serif;color:#fff;
-  background:radial-gradient(ellipse at 50% 0%,#343434 0%,#111 45%,#050505 100%);
-  padding:22px 16px 40px;overflow-x:hidden
+ background:#080808;color:white;font-family:Arial;
+ min-height:100vh;display:flex;justify-content:center;
+ align-items:center;padding:25px 15px;
 }
-header{display:flex;justify-content:space-between;align-items:center;max-width:950px;margin:auto}
-.logo{font-size:20px;font-weight:900;letter-spacing:2px}
-.logo span{color:#aaa}
-.pill{border:1px solid #555;background:#ffffff0c;padding:9px 14px;border-radius:30px;font-size:11px;color:#ccc}
-main{max-width:720px;margin:65px auto 0;text-align:center}
-.tag{display:inline-block;border:1px solid #555;background:#ffffff0c;padding:8px 15px;border-radius:30px;font-size:11px;color:#bbb;letter-spacing:2px}
-h1{font-size:clamp(38px,9vw,68px);line-height:1.02;margin:23px 0 14px;letter-spacing:-3px}
-h1 span{color:#888}
-.sub{color:#aaa;font-size:14px;line-height:1.7;max-width:430px;margin:0 auto}
-.panel{
- margin:38px auto 0;padding:22px;border:1px solid #ffffff26;border-radius:25px;
- background:linear-gradient(145deg,#ffffff16,#ffffff05);
- box-shadow:0 25px 70px #0009,inset 0 1px #ffffff20;
- backdrop-filter:blur(12px)
+.shell{
+ width:100%;max-width:600px;padding:30px 22px;
+ border:1px solid #ffffff45;border-radius:38px;
+ background:linear-gradient(135deg,#ffffff28,#ffffff09);
+ box-shadow:inset 0 2px 5px #ffffff40,0 20px 60px #000;
+ backdrop-filter:blur(18px);
+ animation:enter .7s ease;
 }
-.drop{
- min-height:230px;border:1.5px dashed #777;border-radius:18px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- padding:25px;cursor:pointer;background:#ffffff08;transition:.25s
+@keyframes enter{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;letter-spacing:6px;color:#aaa;margin-bottom:20px}
+h1{font-size:45px;letter-spacing:-2px}
+.subtitle{color:#aaa;margin-top:12px}
+.tabs{display:flex;background:#080808;padding:7px;border-radius:20px;margin-top:35px;gap:5px}
+.tab{flex:1;border:0;background:none;color:#999;padding:15px 3px;border-radius:15px;cursor:pointer}
+.tab.active{background:linear-gradient(145deg,#fff,#ccc);color:#111;font-weight:bold}
+.content{
+ margin-top:25px;padding:25px 18px;min-height:320px;
+ border:1px solid #ffffff35;border-radius:27px;
+ background:linear-gradient(145deg,#ffffff20,#ffffff08);
+ animation:slide .4s ease;
 }
-.drop:active,.drop.over{background:#ffffff18;border-color:#fff;transform:scale(.99)}
-.upload-icon{width:58px;height:58px;border-radius:18px;background:#fff;color:#111;display:grid;place-items:center;font-size:28px;margin-bottom:18px;box-shadow:0 8px 25px #fff2}
-.drop h3{font-size:18px;margin-bottom:8px}
-.drop p{font-size:12px;color:#999}
-.choose{margin-top:18px;padding:13px 23px;border:0;border-radius:12px;background:#fff;color:#111;font-weight:800;cursor:pointer}
-#file{display:none}
-.actions{display:flex;gap:10px;margin-top:16px}
-.btn{flex:1;padding:15px;border-radius:13px;border:1px solid #ffffff30;background:#ffffff10;color:white;font-weight:700;cursor:pointer}
-.btn.primary{background:#fff;color:#111;border-color:#fff}
-.btn:disabled{opacity:.4;cursor:not-allowed}
+@keyframes slide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+h2{font-size:27px;margin-bottom:15px}
+p{color:#bbb;line-height:1.7;font-size:14px}
+.upload{
+ margin-top:22px;padding:30px 12px;text-align:center;
+ border:1.5px dashed #888;border-radius:20px;
+ background:#ffffff08;cursor:pointer;transition:.3s;
+}
+.upload.dragover{background:#ffffff25;border-color:white;transform:scale(1.02)}
+.symbol{font-size:38px;margin-bottom:12px}
+.upload strong{display:block;margin-bottom:9px}
+.upload small{color:#999}
+button.action{
+ width:100%;padding:16px;margin-top:14px;
+ border:0;border-radius:14px;background:white;
+ color:#111;font-weight:bold;font-size:14px;cursor:pointer;
+ transition:.25s;
+}
+button.action:active{transform:scale(.97)}
+button.action:disabled{opacity:.5}
+.secondary{background:#ffffff16!important;color:white!important;border:1px solid #ffffff30!important}
 .preview{display:none;margin-top:20px}
-.preview img{max-width:100%;max-height:330px;object-fit:contain;border-radius:14px}
-.preview-box{padding:14px;border-radius:18px;background-color:#222;background-image:linear-gradient(45deg,#333 25%,transparent 25%),linear-gradient(-45deg,#333 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#333 75%),linear-gradient(-45deg,transparent 75%,#333 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
-.status{font-size:12px;color:#bbb;margin-top:16px;min-height:18px}
-.progress{height:5px;background:#ffffff20;border-radius:9px;margin-top:12px;overflow:hidden;display:none}
-.bar{height:100%;width:0;background:#fff;transition:width .3s}
-footer{margin:35px auto 0;text-align:center;color:#666;font-size:11px;letter-spacing:1px}
-@media(max-width:480px){main{margin-top:48px}.panel{padding:13px}.drop{min-height:210px}.actions{flex-direction:column}}
+.preview img{max-width:100%;max-height:260px;object-fit:contain;display:block;margin:auto}
+.checker{padding:12px;border-radius:15px;background-color:#333;
+ background-image:linear-gradient(45deg,#555 25%,transparent 25%),linear-gradient(-45deg,#555 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#555 75%),linear-gradient(-45deg,transparent 75%,#555 75%);
+ background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+.status{text-align:center;color:#bbb;font-size:12px;margin-top:14px;min-height:18px}
+.progress{height:5px;background:#ffffff20;border-radius:10px;margin-top:12px;overflow:hidden;display:none}
+.bar{height:100%;background:white;width:0;transition:width .3s}
+.footer{text-align:center;color:#888;font-size:10px;letter-spacing:5px;margin-top:30px}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">BG <span>CUTTER.</span></div>
- <div class="pill">✦ AI IMAGE TOOL</div>
-</header>
 
-<main>
- <div class="tag">FREE BACKGROUND REMOVER</div>
- <h1>Remove BG.<br><span>Keep Magic.</span></h1>
- <p class="sub">Remove image backgrounds in seconds. Get a clean transparent PNG with just one click.</p>
+<div class="shell">
+ <div class="eyebrow">MONOCHROME / 001</div>
+ <h1>BG Cutter.</h1>
+ <div class="subtitle">Remove backgrounds. Keep magic.</div>
 
- <section class="panel">
-  <label class="drop" id="drop">
-   <div class="upload-icon">↑</div>
-   <h3>Upload your image</h3>
-   <p>Drag & drop or select an image from your device</p>
-   <span class="choose">Choose Image</span>
-   <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
-  </label>
+ <div class="tabs">
+  <button class="tab active" data-page="home">Home</button>
+  <button class="tab" data-page="remove">Remove BG</button>
+  <button class="tab" data-page="history">History</button>
+ </div>
 
-  <div class="preview" id="preview">
-   <div class="preview-box"><img id="photo" alt="Image preview"></div>
-   <div class="actions">
-    <button class="btn" id="reset">Change Image</button>
-    <button class="btn primary" id="remove">Remove Background ✦</button>
-   </div>
-   <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
-   <div class="status" id="status">Ready to process</div>
-   <button class="btn primary" id="download" style="display:none;width:100%;margin-top:12px">↓ Download Transparent PNG</button>
-  </div>
- </section>
-</main>
-
-<footer>BG CUTTER · SIMPLE · FAST · CLEAN</footer>
+ <div class="content" id="content"></div>
+ <div class="footer">BLACK × WHITE × GLASS</div>
+</div>
 
 <script type="module">
-const fileInput=document.getElementById('file');
-const drop=document.getElementById('drop');
-const preview=document.getElementById('preview');
-const photo=document.getElementById('photo');
-const status=document.getElementById('status');
-const removeBtn=document.getElementById('remove');
-const downloadBtn=document.getElementById('download');
-const progress=document.getElementById('progress');
-const bar=document.getElementById('bar');
+const content=document.getElementById('content');
+const tabs=document.querySelectorAll('.tab');
+let currentFile=null,resultUrl=null,history=[];
 
-let selectedFile=null, resultUrl=null;
+function page(name){
+ tabs.forEach(t=>t.classList.toggle('active',t.dataset.page===name));
 
-function loadFile(file){
- if(!file || !file.type.startsWith('image/')) return;
- selectedFile=file;
- photo.src=URL.createObjectURL(file);
- drop.style.display='none';
- preview.style.display='block';
- downloadBtn.style.display='none';
- status.textContent='Image ready. Tap Remove Background.';
- if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null}
+ if(name==='home'){
+ content.innerHTML=`
+ <h2>Welcome Home.</h2>
+ <p>Experience beautiful glass surfaces, smooth animations and a premium background remover.</p>
+ <button class="action" id="start">Start Removing Background →</button>`;
+ document.getElementById('start').onclick=()=>page('remove');
+ }
+
+ if(name==='remove'){
+ content.innerHTML=`
+ <h2>Remove Background.</h2>
+ <p>Select a photo from your gallery or drop an image below.</p>
+
+ <input type="file" id="file" accept="image/*" hidden>
+
+ <button class="action" id="gallery">
+  ▣ Choose Photo from Gallery
+ </button>
+
+ <label class="upload" id="dropzone" for="file">
+  <div class="symbol">＋</div>
+  <strong>Drop your image here</strong>
+  <small>OR TAP TO SELECT PHOTO</small>
+ </label>
+
+ <div class="preview" id="preview">
+  <div class="checker"><img id="photo" alt="Preview"></div>
+  <button class="action" id="process">✦ Remove Background</button>
+  <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+  <div class="status" id="status">Image ready</div>
+  <button class="action" id="download" style="display:none">↓ Download PNG</button>
+  <button class="action secondary" id="change">Choose Another Photo</button>
+ </div>`;
+
+ const input=document.getElementById('file');
+ const gallery=document.getElementById('gallery');
+ const zone=document.getElementById('dropzone');
+
+ gallery.onclick=()=>input.click();
+
+ function loadFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){
+   alert('Please select an image');return;
+  }
+  if(file.size>15*1024*1024){
+   alert('Please select an image under 15 MB');return;
+  }
+  currentFile=file;
+  const photo=document.getElementById('photo');
+  photo.src=URL.createObjectURL(file);
+  document.getElementById('preview').style.display='block';
+  document.getElementById('status').textContent='Photo uploaded successfully!';
+  document.getElementById('download').style.display='none';
+  document.getElementById('process').disabled=false;
+ }
+
+ input.onchange=()=>loadFile(input.files[0]);
+
+ ['dragenter','dragover'].forEach(event=>{
+  zone.addEventListener(event,e=>{
+   e.preventDefault();
+   zone.classList.add('dragover');
+  });
+ });
+ ['dragleave','drop'].forEach(event=>{
+  zone.addEventListener(event,e=>{
+   e.preventDefault();
+   zone.classList.remove('dragover');
+  });
+ });
+ zone.addEventListener('drop',e=>{
+  loadFile(e.dataTransfer.files[0]);
+ });
+
+ document.getElementById('change').onclick=()=>{
+  currentFile=null;
+  input.value='';
+  document.getElementById('preview').style.display='none';
+ };
+
+ document.getElementById('process').onclick=processImage;
+ }
+ if(name==='history'){
+  content.innerHTML='<h2>Your History.</h2><p>Recently processed photos.</p>';
+  if(history.length){
+   history.forEach(item=>{
+    const row=document.createElement('p');
+    row.style.marginTop='15px';
+    row.textContent='✓ '+item;
+    content.appendChild(row);
+   });
+  }else{
+   content.insertAdjacentHTML('beforeend','<p style="margin-top:20px">No images processed yet.</p>');
+  }
+ }
 }
-fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
-drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
-drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
-drop.addEventListener('drop',e=>{
- e.preventDefault();drop.classList.remove('over');loadFile(e.dataTransfer.files[0]);
-});
-document.getElementById('reset').onclick=()=>{
- preview.style.display='none';drop.style.display='flex';fileInput.value='';
- if(resultUrl)URL.revokeObjectURL(resultUrl);
- resultUrl=null;selectedFile=null;
-};
-removeBtn.onclick=async()=>{
- if(!selectedFile)return;
- removeBtn.disabled=true;
- downloadBtn.style.display='none';
+
+async function processImage(){
+ if(!currentFile)return;
+ const btn=document.getElementById('process');
+ const status=document.getElementById('status');
+ const bar=document.getElementById('bar');
+ const progress=document.getElementById('progress');
+ const download=document.getElementById('download');
+
+ btn.disabled=true;
  progress.style.display='block';
- bar.style.width='10%';
- status.textContent='Loading AI model… first use may take a while.';
+ status.textContent='Loading AI model...';
+
  try{
-  const {removeBackground}=await import('https://esm.sh/@imgly/background-removal@1.5.5');
+  const {removeBackground}=await import(
+   'https://esm.sh/@imgly/background-removal@1.5.5'
+  );
+  status.textContent='Removing background...';
   bar.style.width='35%';
-  status.textContent='Removing background… please wait.';
-  const blob=await removeBackground(selectedFile,{
-   progress:(key,current,total)=>{
-    if(total>0)bar.style.width=Math.min(95,35+(current/total)*60)+'%';
+
+  const blob=await removeBackground(currentFile,{
+   progress:(key,loaded,total)=>{
+    if(total>0)bar.style.width=Math.min(95,35+loaded/total*60)+'%';
    }
   });
+
   if(resultUrl)URL.revokeObjectURL(resultUrl);
   resultUrl=URL.createObjectURL(blob);
-  photo.src=resultUrl;
+  document.getElementById('photo').src=resultUrl;
   bar.style.width='100%';
-  status.textContent='Done! Your transparent image is ready.';
-  downloadBtn.style.display='block';
- }catch(err){
-  console.error(err);
-  status.textContent='Could not process image. Check internet and try again.';
+  status.textContent='✓ Background removed successfully!';
+  download.style.display='block';
+  history.unshift(currentFile.name);
+
+  download.onclick=()=>{
+   const a=document.createElement('a');
+   a.href=resultUrl;
+   a.download='bg-cutter.png';
+   a.click();
+  };
+ }catch(error){
+  console.error(error);
+  status.textContent='Error! Check internet and try again.';
  }finally{
-  removeBtn.disabled=false;
+  btn.disabled=false;
  }
-};
-downloadBtn.onclick=()=>{
- if(!resultUrl)return;
- const a=document.createElement('a');
- a.href=resultUrl;a.download='bg-cutter-transparent.png';a.click();
-};
+}
+
+tabs.forEach(t=>t.onclick=()=>page(t.dataset.page));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>e.preventDefault());
+page('home');
 </script>
 </body>
 </html>

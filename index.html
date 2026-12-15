@@ -2,172 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
 <title>Liquid Tabs</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0b0c0f; color: #f2f3f7; font-family: system-ui, sans-serif;
-         min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-         justify-content: center; gap: 28px; padding: 16px; }
-  h1 { font-size: 34px; }
-  #name { color: #9aa0e6; font-weight: 700; }
-  .stage { position: relative; width: 360px; height: 110px; touch-action: none; }
-  canvas { position: absolute; inset: 0; width: 360px; height: 110px; }
-  .tab { position: absolute; top: 31px; width: 82px; height: 48px; background: none; border: 0;
-         color: #8d92a3; font: 700 16px system-ui, sans-serif; cursor: pointer; border-radius: 24px; }
-  .tab.on { color: #fff; }
-  .tab:focus-visible { outline: 2px solid #9aa0e6; }
-  .editor { width: 100%; max-width: 420px; background: #15171d; border: 1px solid #262933;
-            border-radius: 12px; overflow: hidden; }
-  .bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px;
-         border-bottom: 1px solid #262933; font: 13px monospace; color: #aab; }
-  .bar i { width: 10px; height: 10px; border-radius: 50%; }
-  pre { padding: 12px; font: 11px/1.8 monospace; color: #d5d8e4; height: 230px; overflow: auto; }
-  .c { color: #687086; font-style: italic; } .k { color: #c792ea; } .n { color: #f7b955; }
-  .cur { display: inline-block; width: 6px; height: 13px; background: #9aa0e6; vertical-align: middle; }
+*{box-sizing:border-box}
+:root{--active:2;--travel:0px}
+html,body{margin:0;width:100%;min-height:100%;background:#08090b;color:#f5f5fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100svh;overflow:hidden}
+main{min-height:100svh;position:relative;display:flex;align-items:center;justify-content:center;padding:24px}
+.top{position:absolute;top:12.5%;left:0;right:0;text-align:center}
+.dashes{display:flex;justify-content:center;gap:5px;margin-bottom:28px}
+.dashes span{width:26px;height:3px;border-radius:4px;background:#25262b;transition:background .25s, width .25s}
+.dashes span.on{background:#e7e7ed;width:34px}
+h1{font-size:clamp(30px,7vw,44px);letter-spacing:-1.7px;margin:0;font-weight:720}
+.add{position:absolute;right:8%;top:5.5%;width:48px;height:48px;border:0;background:transparent;color:white;font-size:43px;font-weight:200;line-height:1;cursor:pointer;transition:transform .25s}
+.add:active{transform:rotate(90deg) scale(.88)}
+.current{position:absolute;top:34%;left:0;right:0;text-align:center;color:#b9b9ef;font-size:23px;font-weight:650;letter-spacing:.2px;transition:opacity .15s,transform .25s}
+.nav-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,660px);padding:0 3px}
+.nav{height:clamp(82px,19vw,132px);width:100%;position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:7px;border-radius:100px;
+background:linear-gradient(180deg,#242831d9,#11151c 55%,#0b0e13);border:1px solid #626873a8;
+box-shadow:inset 0 2px 4px #ffffff26,inset 0 -5px 9px #000c,0 10px 25px #0009,0 0 0 3px #ffffff08}
+.nav:before{content:"";position:absolute;inset:3px;border-radius:inherit;border:1px solid #ffffff0c;pointer-events:none}
+.liquid{position:absolute;z-index:0;top:50%;left:7px;width:calc((100% - 14px)/4);height:calc(100% - 14px);transform:translate(var(--x,0%),-50%);
+border-radius:100px;background:linear-gradient(145deg,#343b4b,#1c2230 60%,#151a25);border:1px solid #8d96a9;
+box-shadow:inset 0 2px 3px #ffffff42,inset 0 -4px 7px #0009,0 0 15px #a9b7ff12,0 5px 14px #0009;
+transition:transform .62s cubic-bezier(.18,.92,.24,1.16),border-radius .38s ease,width .38s ease}
+.liquid:before{content:"";position:absolute;left:17%;right:17%;top:5px;height:3px;border-radius:10px;background:linear-gradient(90deg,transparent,#dfe6ff9c,transparent);filter:blur(.2px);opacity:.9}
+.liquid:after{content:"";position:absolute;inset:5px;border-radius:inherit;background:linear-gradient(180deg,#ffffff0b,transparent 50%);pointer-events:none}
+.nav.moving .liquid{border-radius:42% 58% 48% 52% / 52% 42% 58% 48%;width:calc((100% - 14px)/4 + 9px)}
+.tab{position:relative;z-index:2;height:100%;min-width:0;border:0;background:transparent;color:#9299a8;font-size:clamp(17px,4.3vw,29px);font-weight:650;letter-spacing:-.7px;cursor:pointer;transition:color .25s,transform .3s;text-shadow:0 1px 1px #0008;-webkit-tap-highlight-color:transparent}
+.tab.active{color:#f7f7ff;text-shadow:0 0 13px #d9e0ff4d}
+.tab:active{transform:scale(.93)}
+.tab:focus-visible{outline:2px solid #d5dafa;outline-offset:-8px;border-radius:40px}
+.hint{position:absolute;bottom:12%;left:0;right:0;text-align:center;color:#555963;font-size:12px;letter-spacing:1.6px;text-transform:uppercase}
+@media(max-height:600px){.top{top:7%}.current{top:27%}.hint{bottom:5%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
-<h1>Liquid Tabs</h1>
-<div id="name">Feed</div>
-
-<div class="stage" id="stage">
-  <canvas id="cv" width="720" height="220"></canvas>
-</div>
-
-<div class="editor">
-  <div class="bar">
-    <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
-    <span>tabs.js</span>
+<main>
+  <button class="add" id="add" aria-label="Reset tabs">+</button>
+  <header class="top">
+    <div class="dashes" id="dashes"><span></span><span></span><span class="on"></span><span></span></div>
+    <h1>Liquid Tabs</h1>
+  </header>
+  <div class="current" id="current" aria-live="polite">Reels</div>
+  <div class="nav-wrap">
+    <nav class="nav" id="nav" aria-label="Liquid tabs">
+      <div class="liquid" id="liquid"></div>
+      <button class="tab" data-index="0">Feed</button>
+      <button class="tab" data-index="1">Explore</button>
+      <button class="tab active" data-index="2" aria-current="page">Reels</button>
+      <button class="tab" data-index="3">You</button>
+    </nav>
   </div>
-  <pre id="code"></pre>
-</div>
-
+  <div class="hint">Tap a tab · watch the liquid move</div>
+</main>
 <script>
-const stage = document.getElementById('stage');
-const ctx = document.getElementById('cv').getContext('2d');
-const img = ctx.createImageData(720, 220);
-const NAMES = ['Feed', 'Explore', 'Reels', 'You'];
-const XS = [57, 139, 221, 303];          // har tab ka center
-const CY = 55;
-
-const tabs = NAMES.map((n, i) => {
-  const b = document.createElement('button');
-  b.className = 'tab';
-  b.textContent = n;
-  b.style.left = (XS[i] - 41) + 'px';
-  b.onclick = () => { touched = true; select(i); };
-  stage.appendChild(b);
-  return b;
+const nav=document.getElementById('nav');
+const liquid=document.getElementById('liquid');
+const tabs=[...document.querySelectorAll('.tab')];
+const current=document.getElementById('current');
+const dashes=[...document.querySelectorAll('#dashes span')];
+let selected=2, settleTimer;
+function moveTo(index){
+  if(index===selected)return;
+  const previous=selected;
+  selected=index;
+  const distance=index-previous;
+  const navWidth=nav.clientWidth-14;
+  const unit=navWidth/4;
+  liquid.style.setProperty('--x',`translateX(${index*100}%)`);
+  // Use pixel translation for consistent movement across mobile and desktop.
+  liquid.style.transform=`translate(${index*unit}px,-50%)`;
+  liquid.style.width=`calc((100% - 14px)/4 + ${Math.min(16,Math.abs(distance)*5)}px)`;
+  nav.classList.add('moving');
+  tabs.forEach((tab,i)=>{
+    tab.classList.toggle('active',i===index);
+    if(i===index)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current');
+  });
+  current.style.opacity='0';
+  current.style.transform='translateY(7px)';
+  setTimeout(()=>{
+    current.textContent=tabs[index].textContent;
+    current.style.opacity='1';
+    current.style.transform='translateY(0)';
+  },110);
+  dashes.forEach((dash,i)=>dash.classList.toggle('on',i===index));
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(()=>{
+    nav.classList.remove('moving');
+    liquid.style.width='calc((100% - 14px)/4)';
+  },430);
+}
+function syncInitial(){liquid.style.transform=`translate(${selected*((nav.clientWidth-14)/4)}px,-50%)`;}
+syncInitial();
+tabs.forEach(tab=>tab.addEventListener('click',()=>moveTo(Number(tab.dataset.index))));
+document.getElementById('add').addEventListener('click',()=>{
+  moveTo(0);
+  current.textContent='Feed';
 });
-
-let pos = XS[0], vel = 0, target = XS[0], active = 0;
-let dragging = false, touched = false;
-
-function select(i) {
-  active = i;
-  target = XS[i];
-  document.getElementById('name').textContent = NAMES[i];
-  tabs.forEach((t, j) => t.classList.toggle('on', i === j));
-}
-select(0);
-setInterval(() => { if (!touched) select((active + 1) % 4); }, 1500);
-
-// Drag karne par drop ungli ke saath chalega
-let startX = 0;
-const localX = e => (e.clientX - stage.getBoundingClientRect().left);
-stage.addEventListener('pointerdown', e => { startX = localX(e); });
-addEventListener('pointermove', e => {
-  if (e.buttons === 0) return;
-  const x = localX(e);
-  if (!dragging && startX && Math.abs(x - startX) > 8) dragging = touched = true;
-  if (dragging) target = Math.max(XS[0], Math.min(XS[3], x));
+window.addEventListener('resize',()=>{
+  const unit=(nav.clientWidth-14)/4;
+  liquid.style.transition='none';
+  liquid.style.transform=`translate(${selected*unit}px,-50%)`;
+  requestAnimationFrame(()=>liquid.style.transition='');
 });
-const release = () => {
-  if (dragging) {
-    let best = 0;
-    XS.forEach((v, i) => { if (Math.abs(v - target) < Math.abs(XS[best] - target)) best = i; });
-    select(best);
-  }
-  dragging = false;
-  startX = 0;
-};
-addEventListener('pointerup', release);
-addEventListener('pointercancel', release);
-
-// SDF = kisi point ki shape ke kinare se doori
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const capsule = (x, y, cx, halfW, r) =>
-  Math.hypot(x - cx - clamp(x - cx, -halfW + r, halfW - r), y - CY) - r;
-const smin = (a, b, k) => {
-  const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1);
-  return b + (a - b) * h - k * h * (1 - h);
-};
-
-function draw(stretch, bulge) {
-  const d = img.data;
-  for (let j = 0; j < 220; j++) {
-    const y = j / 2;
-    for (let i = 0; i < 720; i++) {
-      const x = i / 2;
-      const track = capsule(x, y, 180, 170, 33);
-      const lens = capsule(x, y, pos, 34 + bulge + stretch, 32 + bulge);
-      const s = smin(track, lens, 26);
-      const p = (j * 720 + i) * 4;
-      if (s > 1) { d[p + 3] = 0; continue; }
-
-      const v = (y - 20) / 70;                       // upar se neeche
-      let col = 38 - v * 16;                         // smoked glass
-      const rim = Math.exp(-((s + 1.5) ** 2) / 3);   // chamakta kinara
-      col += rim * (y < CY ? 85 : 55);
-
-      const pill = capsule(x, y, pos, 40 + stretch, 25 - stretch * 0.12);
-      if (pill < 0) col += 12;
-      col += Math.exp(-(pill * pill) / 1.5) * (y < CY ? 95 : 55);
-
-      d[p] = col; d[p + 1] = col + 3; d[p + 2] = col + 14;
-      d[p + 3] = 255 * clamp(1 - s, 0, 1);           // smooth edge
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-}
-
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min((now - last) / 1000, 0.033);
-  last = now;
-  vel += ((target - pos) * 220 - vel * 20) * dt;     // spring physics
-  pos += vel * dt;
-  const speed = Math.abs(vel);
-  draw(clamp(speed * 0.045, 0, 26), 2.6 + clamp(speed * 0.011, 0, 6.2));
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-// Code apne aap type hota hai
-const SRC = `// Velocity-stretched liquid drop
-vel += ((target - pos) * 220 - vel * 20) * dt;
-pos += vel * dt;
-const speed = Math.abs(vel);
-const stretch = clamp(speed * 0.045, 0, 26);
-const bulge = 2.6 + clamp(speed * 0.011, 0, 6.2);
-
-const track = capsule(x, y, 180, 170, 33);
-const lens = capsule(x, y, pos,
-  34 + bulge + stretch, 32 + bulge);
-const shape = smin(track, lens, 26);`;
-
-const paint = t => t.replace(/(\/\/.*)|\b(const)\b|\b(\d+(?:\.\d+)?)\b/g,
-  (m, c, k, n) => `<span class="${c ? 'c' : k ? 'k' : 'n'}">${m}</span>`);
-const pre = document.getElementById('code');
-let count = 0;
-(function type() {
-  count++;
-  pre.innerHTML = paint(SRC.slice(0, count)) + '<span class="cur"></span>';
-  pre.scrollTop = pre.scrollHeight;
-  if (count < SRC.length) setTimeout(type, 35);
-  else setTimeout(() => { count = 0; type(); }, 3000);
-})();
 </script>
 </body>
 </html>
